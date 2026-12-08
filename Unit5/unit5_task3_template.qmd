@@ -1,0 +1,404 @@
+---
+title: "Client Report - Star Wars for Dummies"
+subtitle: "Unit 5 Task 3"
+author: "Rayce O'Rullian"
+format:
+  html:
+    self-contained: true
+    page-layout: full
+    title-block-banner: true
+    toc: true
+    toc-depth: 3
+    toc-location: body
+    number-sections: false
+    html-math-method: katex
+    code-fold: true
+    code-summary: "Show the code"
+    code-overflow: wrap
+    code-copy: hover
+    code-tools:
+        source: false
+        toggle: true
+        caption: See code
+execute: 
+  warning: false
+    
+---
+
+```{python}
+import polars as pl 
+import numpy as np
+from lets_plot import *
+import polars.selectors as cs
+# add the additional libraries you need to import for ML here
+
+LetsPlot.setup_html(isolated_frame=True)
+
+data_url = "https://byuidatascience.github.io/DS250-Course-Polars/Data/StarWars_with_emails.csv"
+```
+
+<!-- The first 10 rows are not part of the datset we need.
+
+The columns headers are split across two rows. We need to clean and simplify the column headers-->
+
+```{python}
+# Read in and tidy up the first row
+a = pl.Series(pl.read_csv(data_url, skip_rows = 10, n_rows=1, has_header=False, encoding = 'utf8-lossy').row(0))
+# Note the non-aschii character in the column "Do you consider yourself to be a fan of the Expanded Universe". (column AF if you open it in Excel). 
+
+# BTW: Detecting what it is and where can be difficult
+
+# Lossy means that invalid utf8 values are replaced with � characters. When using other encodings than utf8 or utf8-lossy, the input is first decoded in memory with python. Defaults to utf8...ignore_errors = True does not replace the non-utf8 character with a blank space like you would hope
+
+a[2] = "seen_any" #simply overwrite the value at index 2
+
+# Rather than changing each column header manually,
+# here we use regex to apply changes more efficiently
+a = (
+  a.str.replace(r".+seen.+", "seen_")
+   .str.replace(r".+rank.+", "rank_")
+   .str.replace(r"(.+favorably.+)", "fav_")
+   .fill_null(strategy = "forward")
+
+   .str.replace("\uFFFD+", "") #this gets rid of the question marks in a diamond characters 
+   .str.strip_chars()
+   .str.to_lowercase()
+   .str.replace_all(" ", "_")
+   .str.replace(r"location(.+)", "location")
+
+)
+a[3] = "star_wars_fan"
+a[30] = "who_shot_first"
+a[31] = "know_expanded_universe"
+a[32] = "expanded_universe_fan"
+a[33] = "star_trek_fan"
+```
+
+<!-- Combine series q and a into one series to be used as column names-->
+
+```{python}
+b = pl.Series(pl.read_csv(data_url, skip_rows = 11, n_rows=1, has_header=False, encoding = 'utf8-lossy').row(0))
+
+b = (
+  b.str.replace(r"Star Wars: (Episode \w+) .+", "${1}")
+   .str.replace("Response", "")
+   .str.replace_all(" ", "_")
+   .fill_null("")
+   .str.strip_chars()
+)
+
+```
+
+```{python}
+#Now combine the two series, each of which contains part of the desired column header
+new_names = (a + b).to_list()
+
+# Read in the data, skipping over the column header rows
+# and use 'new_names' as the column headers
+df = pl.read_csv(data_url, skip_rows=12, has_header=False, new_columns = new_names )
+```
+
+# TASK 1
+1. load the data up there.
+
+2. Remake the respondent names from the email column. Show the first 5 rows of the result. Each respondentID has a unique email they used to submit their survey. We can see that each of the emails have a different format for their names.
+
+Use regex to create a first name column, a last name column, and a email domain column to your data set for each row. Show the first 5 rows of the result (you don’t have to show all the columns, just the email, first name, last name, and email domain).
+
+This table should be placed either in the the Methods section or an Appendix of the report submitted for this unit (see below).
+
+```{python}
+df_new = df.with_columns(
+  pl.col('email').str.splitn("@", 2)
+  .struct.rename_fields(['name', 'domain'])
+).unnest('email')
+
+df_new = df_new.with_columns(
+    pl.col('name').str.extract(r'^([a-zA-Z]+).*?([a-zA-Z]+)$', 1).alias('name_1'),
+    pl.col('name').str.extract(r'^([a-zA-Z]+).*?([a-zA-Z]+)$', 2).alias('name_2')
+)
+
+table1 = df_new.select(pl.col(["name_1", "name_2", "domain"])).head(5)
+```
+
+3. Make a table that counts the number of times each domain is used. Note that sometimes the email domain is not lowercase. Make them uniform for clean counting.
+
+This table should be placed either in the the Methods section or an Appendix of the report submitted for this unit (see below).
+
+```{python}
+domain_counts = df_new.with_columns(
+    pl.col('domain').str.strip_chars().str.to_lowercase()
+).group_by('domain').len().sort('len', descending=True)
+```
+
+# TASK 2
+1. Filter the dataset to 835 respondents that have seen at least one film (Hint: Don’t use the column Have you seen any of the 6 films in the Star Wars franchise?)
+
+```{python}
+df_835_responses = df_new.filter(pl.any_horizontal(cs.starts_with("seen_Episode_").is_not_null()))
+```
+
+2. Begin to clean and format the data so that it can be used in a machine learning model. As you format the data, you should complete each item listed below. In your final report provide an excerpt of the reformatted data with a short description of the changes made.
+
+Create a new column that converts the age ranges to a number. Remove the original age range categorical column
+Create a new column that converts the education groupings to a number. Remove the original school categorical column
+Create a new column that converts the income ranges to a number. Remove the original income range categorical column
+Create a new column that converts favorability ratings to a number. Remove the original favorability categorical columns.
+
+```{python}
+
+df_converted = df_835_responses.with_columns(
+    pl.col("age")
+    .replace({
+        None: 0,
+        "18-29": 18,
+        "30-44": 30,
+        "45-60": 45,
+        "> 60": 61
+    })
+    .cast(pl.Int64)
+    .alias("Age")
+).drop("age")
+
+df_converted = df_converted.with_columns(
+    pl.col("education")
+    .replace({
+        None: 0,
+        "Some college or Associate degree": 3,
+        "Less than high school degree": 1,
+        "Bachelor degree": 4,
+        "Graduate degree": 5,
+        "High school degree": 2
+    })
+    .cast(pl.Int64)
+    .alias("Education")
+).drop("education")
+
+df_converted = df_converted.with_columns(
+    pl.col("household_income")
+    .replace({
+        None: 0,
+        "$50,000 - $99,999": 1,
+        "$0 - $24,999": 0,
+        "$150,000+": 1,
+        "$25,000 - $49,999": 0,
+        "$100,000 - $149,999": 1
+    })
+    .cast(pl.Int64)
+    .alias("Income")
+).drop("household_income")
+
+df_converted = df_converted.with_columns(
+    cs.starts_with("fav_").replace({
+        "Very unfavorably": -2,
+        "Somewhat unfavorably": -1,
+        "Neither favorably nor unfavorably (neutral)": 0,
+        "Somewhat favorably": 1,
+        "Very favorably": 2,
+        "Unfamiliar (N/A)": 0,
+        None: 0
+    }).cast(pl.Int64)
+)
+```
+
+# TASK 3
+Finish prepping the data for machine learning:
+
+1. Drop the RespondentID column, first and last name columns, and email column
+2. One-hot encode all remaining non-numeric columns
+
+```{python}
+df_dropped = df_converted.drop(pl.col(["respondentid", "name", "name_1", "name_2", "domain", "seen_any"]))
+
+df_cleaned = df_dropped.with_columns(
+    pl.col("star_wars_fan")
+    .replace({
+        "Yes": 1,
+        "No": 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("seen_Episode_I")
+    .replace({
+        "Star Wars: Episode I  The Phantom Menace": 1,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("seen_Episode_II")
+    .replace({
+        "Star Wars: Episode II  Attack of the Clones": 1,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("seen_Episode_III")
+    .replace({
+        "Star Wars: Episode III  Revenge of the Sith": 1,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("seen_Episode_IV")
+    .replace({
+        "Star Wars: Episode IV  A New Hope": 1,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("seen_Episode_V")
+    .replace({
+        "Star Wars: Episode V The Empire Strikes Back": 1,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("seen_Episode_VI")
+    .replace({
+        "Star Wars: Episode VI Return of the Jedi": 1,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("who_shot_first")
+    .replace({
+        "I don't understand this question": 1,
+        "Greedo": 3,
+        "Han": 2,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("know_expanded_universe")
+    .replace({
+        "Yes": 1,
+        "No": 0,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("expanded_universe_fan")
+    .replace({
+        "Yes": 1,
+        "No": 0,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("star_trek_fan")
+    .replace({
+        "Yes": 1,
+        "No": 0,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.with_columns(
+    pl.col("gender")
+    .replace({
+        "Male": 1,
+        "Female": 2,
+        None: 0
+    })
+    .cast(pl.Int64)
+)
+
+df_cleaned = df_cleaned.to_dummies("location")
+df_ready = df_cleaned.drop(pl.col("location_null"))
+```
+
+3. Create your target (also known as “y” or “label”) column to indicate whether a person had a Household Income $50,000 or greater
+4. Build a machine learning model that predicts whether a person had a Household Income $50,000 or greater with at least 55% accuracy. Describe your model and report the accuracy.
+
+```{python}
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.metrics import classification_report
+from sklearn import metrics
+
+feature = df_ready.select(cs.exclude("Income")).to_numpy()
+target = df_ready["Income"].to_numpy()
+
+x_train, x_test, y_train, y_test = train_test_split(feature, target, test_size=0.1, random_state=20)
+
+rf_classifier = RandomForestClassifier()
+rf_classifier.fit(x_train, y_train)
+
+rf_pred = rf_classifier.predict(x_test)
+```
+
+<!-- Rather than a simple write up like we have been doing so far, this project requires a more structured approach. You will need to show you have completed the tasks, but will structure the report in a way that is more like a client report. The report will be structured as follows:
+
+ - Executive Summary: This is a high level overview of the analysis, including the problem statement, the data used, and the main findings. It should be concise and to the point, summarizing the key insights/recommendations without going into too much detail. These are usually bullet points, no graphs. PLEASE EXPLICITLY STATE IN THIS SECTION WHETHER YOU DID THE STRETCH OR NOT! 
+ - Methods: this is a high level overview of the methods used in the analysis. This should include an explanation of data preparation steps, especially how you dealt with each categorical variable and why. Showing the resulting or original distribution of variables may be helpful. Describe how you handled missing values and outliers. How did/might your decisions impact results?Explain any feature engineering steps you took. This is also where you will put the graphs you recreated to show you validated the dataset and that it matches the article.
+ - Results: this is a more in-depth explanation of results. A classification report and feature importance graphs belong here.
+ - Conclusion: this is where you will discuss the implication of the results, including any limitations of the analysis, and recommendations for actions/future work. It may feel repetitive to the executive summary, but it should be more detailed and include any additional insights you gained from the analysis. -->
+
+
+## Executive Summary
+
+_This summary does NOT include the stretch challenge.
+* The purpose of this program is to determine if a person has a Household Income $50,000 or greater based on data from a Star Wars dataframe.
+* Data was pulled from a GitHub csv file, cleaned up, then given to a Machine Learning model to make predictions._
+
+
+
+## Methods
+
+_To show that Regex was able to separate each user's first name, last name, and email domain, this table displays the first five results. The reason for splitting these up will come into play in the next table._
+```{python}
+# Include and execute your code here
+table1
+```
+
+_Once separated, I was asked to count how many unique domain names there were attached to each user's response. I converted all possible names to lowercase, then counted them. Gmail has by far the most._
+```{python}
+domain_counts
+```
+
+_Then, several of the columns were changed from string values into numeric values. Through a handful of conversions, the favorability columns become numbers, and categories like age, education, and income are given a range of numbers. Each range is defined by a single number.
+* For the age ranges, they will be represented by the lowest number of that range, so 18-29 is 18, and 30-44 is 30.
+* As for Education, "Some college or Associate degree" is represented with a 3
+"Less than high school degree" is 1,
+"Bachelor degree" is 4,
+"Graduate degree" is 5,
+and "High school degree" is 2.
+* Finally, income is represented in a way that if the income is beneath 50,000, it will be shown as a 0. $50,000 and above will be 1._
+```{python}
+df_converted
+```
+
+_Lastly, the remaining columns were turned into integers for Machine Learning purposes. One-hot encoding was used for each location possibility. Null values have become zeroes. If at any point one of the survey users gave an answer such as "I don't know" or "neither favorably nor unfavorably", those answers would become zeroes as well._
+```{python}
+df_ready
+```
+
+## Results
+
+_This is the final classification report of my model. It has a 56% accuracy. It's correct 47% of the time when it says that it found a user with a salary of at least $50,000. This is its precision score. It managed to recall 59% of all users with that target salary as well._
+
+```{python}
+print(classification_report(y_test, rf_pred))
+```

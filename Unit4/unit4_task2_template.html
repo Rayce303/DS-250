@@ -2261,7 +2261,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
   <li><a href="#question-3" id="toc-question-3">QUESTION 3</a></li>
   </ul>
 </nav>
-<div id="661288b2" class="cell" data-execution_count="1">
+<div id="8aba7670" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
@@ -2274,7 +2274,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>LetsPlot.setup_html(isolated_frame<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="f7d465d6" class="cell" data-execution_count="2">
+<div id="7b10b044" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># import your data here using polars and the URL</span></span>
@@ -2286,29 +2286,30 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <ol type="1">
 <li><strong>Describe the quality of your classification model using 2-3 different evaluation metrics.</strong> You also need to explain how to define/interpret each of the evaluation metrics you use.</li>
 </ol>
-<p><em>My classification model is a Random Forest Classifier. It has a precision value of 77-82%. This metric is about how many times it can identify a house built before 1980. This model has a recall rate of 69-87%. This means that of the houses it chose, around 76% of them were actually built before 1980. F1-Score combines both precision and recall. This last metric shows that my model has around 76% accuracy.</em></p>
+<p><em>My classification model is a Random Forest Classifier. It has a precision value of 82%. This metric is about how often it can correctly identify a house built before 1980. This model has a recall rate of 87%. This means that it found 87% of the houses built before 1980. F1-Score combines both precision and recall.</em></p>
 <p><em>AI use reflection</em> <strong>Link</strong> to the original chat: <strong>The Process</strong> How exactly did you use the tool? <strong>The Impact</strong> How did using AI impact your learning?</p>
-<div id="32850e37" class="cell" data-execution_count="3">
+<div id="9994fcbe" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>feature <span class="op">=</span> df.select(<span class="st">&quot;netprice&quot;</span>, <span class="st">&quot;livearea&quot;</span>, <span class="st">&quot;stories&quot;</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> df.select(<span class="st">&quot;before1980&quot;</span>)</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>x_train, x_test, y_train, y_test <span class="op">=</span> train_test_split(feature, target, test_size<span class="op">=</span><span class="fl">0.1</span>, random_state<span class="op">=</span><span class="dv">20</span>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(x_train.shape, y_train.shape)</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(x_test.shape, y_test.shape)</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> classification_report</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>rf_classifier <span class="op">=</span> RandomForestClassifier()</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>rf_classifier.fit(x_train, y_train)</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>rf_pred <span class="op">=</span> rf_classifier.predict(x_test)</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(classification_report(y_test, rf_pred))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> df.select(<span class="st">&quot;before1980&quot;</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>x_train, x_test, y_train, y_test <span class="op">=</span> train_test_split(feature, target, test_size<span class="op">=</span><span class="fl">0.1</span>, random_state<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(x_train.shape, y_train.shape)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(x_test.shape, y_test.shape)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> classification_report</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>rf_classifier <span class="op">=</span> RandomForestClassifier()</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>rf_classifier.fit(x_train, y_train)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>rf_pred <span class="op">=</span> rf_classifier.predict(x_test)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(classification_report(y_test, rf_pred))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>(20621, 3) (20621, 1)
@@ -2317,11 +2318,11 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <div class="cell-output cell-output-stdout">
 <pre><code>              precision    recall  f1-score   support
 
-           0       0.77      0.69      0.73       885
+           0       0.76      0.69      0.73       885
            1       0.82      0.87      0.84      1407
 
     accuracy                           0.80      2292
-   macro avg       0.80      0.78      0.79      2292
+   macro avg       0.79      0.78      0.78      2292
 weighted avg       0.80      0.80      0.80      2292
 </code></pre>
 </div>
@@ -2334,7 +2335,7 @@ weighted avg       0.80      0.80      0.80      2292
 </ol>
 <p><em>I thought that the number of stories a house has, its living area, and its net price would all be useful features to include. I assumed that other features such as having a finished basement or an attached garage would help, but they didn’t raise my accuracy score at all. As I experimented with features, some of them actually brought my score down. So I settled on these three.</em></p>
 <p><em>AI use reflection</em> <strong>Link</strong> to the original chat: <strong>The Process</strong> How exactly did you use the tool? <strong>The Impact</strong> How did using AI impact your learning?</p>
-<div id="f33c2921" class="cell" data-execution_count="4">
+<div id="43e2fd27" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Include and execute your code here</span></span>
@@ -2354,9 +2355,9 @@ weighted avg       0.80      0.80      0.80      2292
 │ ---        ┆ ---      │
 │ f64        ┆ str      │
 ╞════════════╪══════════╡
-│ 0.13041    ┆ stories  │
-│ 0.121771   ┆ livearea │
-│ 0.095026   ┆ netprice │
+│ 0.126091   ┆ stories  │
+│ 0.122164   ┆ livearea │
+│ 0.09315    ┆ netprice │
 └────────────┴──────────┘</code></pre>
 </div>
 </div>
@@ -2366,9 +2367,9 @@ weighted avg       0.80      0.80      0.80      2292
 <ol type="1">
 <li><strong>For the 3 most important features, explain their relationship to the target variable. Use a plot to illustrate the relationship.</strong> (3 plots minimum)</li>
 </ol>
-<p><em>Discussion here.</em></p>
+<p><em> * The first graph compares the year built to the net price of each house. With the exception of a few outliers, the prices of homes built before 1980 stayed around $300,000 - $400,000. After 1980, there was a drastic increase of these prices. * The second graph shows the living area. Homes built around 1980 actually had some of the least amount of space. Before and especially after 1980 is where homes typically had more square feet. * The third graph compares the number of stories to the year built. 1980 homes were situated near the end of a “trough” where most houses typically had 1 or two floors. Back in the earlier 1900’s and especially in the 2000’s, homes have had around 3 or even 4 floors!</em></p>
 <p><em>AI use reflection</em> <strong>Link</strong> to the original chat: <strong>The Process</strong> How exactly did you use the tool? <strong>The Impact</strong> How did using AI impact your learning?</p>
-<div id="e2966ee0" class="cell" data-execution_count="5">
+<div id="fd3093dd" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Include and execute your code here</span></span>
@@ -2390,7 +2391,7 @@ weighted avg       0.80      0.80      0.80      2292
 //# sourceMappingURL=lets-plot.js.map</script>
    
    
-          <div id="9JBft5"></div>
+          <div id="6HUmZJ"></div>
    <script type="text/javascript" data-lets-plot-script="plot">
    
    (function() {
@@ -2415,7 +2416,7 @@ weighted avg       0.80      0.80      0.80      2292
        };
    }
    
-   const containerDiv = document.getElementById("9JBft5");
+   const containerDiv = document.getElementById("6HUmZJ");
    let fig = null;
    
    function renderPlot() {
