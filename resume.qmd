@@ -1,0 +1,50 @@
+---
+layout: cv
+title: Rayce O'Rullian's CV
+---
+# Rayce O'Rullian
+Student, Software Engineering
+
+<div id="webaddress">
+<a href="https://rayce303.github.io/wdd130/">My website</a>
+</div>
+
+
+## Currently
+
+Going to school at Brigham Young University Idaho.
+
+### Specialized in
+
+Software Engineering
+
+
+### Research interests
+
+Circuits, programming, robotics, animation, storytelling
+
+
+## Education
+
+`2021-2025`
+__Southern New Hampshire University (Online)__
+
+`January 2026 - now`
+__Brigham Young University Idaho__
+
+## Awards
+
+`2017`
+Eagle Scout, *Boy Scouts of America*, American Fork, UT
+
+
+## Occupation
+
+`2020 - 2025`
+__Family Dollar__, Rigby, ID
+
+- Cashier
+
+<!-- ### Footer
+
+Last updated: Dec 2026 -->
